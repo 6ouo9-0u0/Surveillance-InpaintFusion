@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below."
+title: "Surveillance-InpaintFusion: Source-Referenced Multi-Cue Fusion for Surveillance Video Inpainting Detection"
+authors:
+  - family-names: Kim
+    given-names: Songhye
+    affiliation: "Kwangwoon University"
+  - family-names: Kim
+    given-names: Hagyeong
+    affiliation: "Kwangwoon University"
+  - family-names: Ryu
+    given-names: Jihyeon
+    affiliation: "Kwangwoon University"
+  - family-names: Kim
+    given-names: Dan Dongseong
+    affiliation: "University of Queensland"
+  - family-names: Park
+    given-names: Cheolsoo
+    affiliation: "Kwangwoon University"
+preferred-citation:
+  type: article
+  title: "Source-Referenced Multi-Cue Fusion for Surveillance Video Inpainting Detection"
+  authors:
+    - family-names: Kim
+      given-names: Songhye
+    - family-names: Kim
+      given-names: Hagyeong
+    - family-names: Ryu
+      given-names: Jihyeon
+    - family-names: Kim
+      given-names: Dan Dongseong
+    - family-names: Park
+      given-names: Cheolsoo
+  journal: "Applied Soft Computing"
+  year: 2026
+  notes: "under review"

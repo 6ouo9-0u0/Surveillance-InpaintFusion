@@ -1,0 +1,8 @@
+data/*
+!data/README.md
+results/
+__pycache__/
+*.pyc
+*.log
+.ipynb_checkpoints/
+.DS_Store

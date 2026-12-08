@@ -1,0 +1,72 @@
+{
+  "domain": "sbi",
+  "seed": 0,
+  "n_pretrain": 11967,
+  "n_adapt": 3420,
+  "n_test": 3327,
+  "base_feats": [
+    "transition",
+    "stable_score",
+    "texture_loss",
+    "raw_score",
+    "rgb_prev",
+    "gray_prev",
+    "hp_prev",
+    "edge_prev",
+    "lap_prev",
+    "stable",
+    "hp_low",
+    "lap_low",
+    "dct_low",
+    "cooccur",
+    "blob_score",
+    "blob_signed",
+    "hp_prev_signed"
+  ],
+  "comp_feats": [
+    "prnu_min",
+    "prnu_mean",
+    "block_max",
+    "block_mean",
+    "prnu_min_signed",
+    "block_max_signed"
+  ],
+  "branches": [
+    "lgbm",
+    "compression",
+    "cnn",
+    "patch",
+    "tempfreq"
+  ],
+  "hparams": {
+    "cnn": {
+      "epochs": 5,
+      "lr": 0.0001
+    },
+    "patch": {
+      "epochs": 10,
+      "lr": 0.0005
+    },
+    "tempfreq": {
+      "epochs": 10,
+      "lr": 0.005
+    }
+  },
+  "pretrain_70_auc": 0.9456845026066325,
+  "pretrain_70_plus_adapt_auc": 0.8020854281789885,
+  "pretrain_70_full_metrics": {
+    "auc": 0.9456845026066325,
+    "recall_at_.1fpr": 0.7504520795660036,
+    "pauc_.1": 0.8376104573323837,
+    "f1_pct": 78.45010615711253,
+    "recall_pct": 66.81735985533453
+  },
+  "pretrain_70_plus_adapt_full_metrics": {
+    "auc": 0.8020854281789885,
+    "recall_at_.1fpr": 0.6952983725135624,
+    "pauc_.1": 0.821135730485973,
+    "f1_pct": 65.45586632764258,
+    "recall_pct": 81.46473779385171
+  },
+  "note": "pretrain_70_plus_adapt (the *_adapted.pt / *_adapted.txt checkpoints) is the DA-included deployment model."
+}
