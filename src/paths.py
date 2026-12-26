@@ -41,7 +41,7 @@ def check():
     missing = [f"{n}={p}" for n, p in (("MAIN_CSV", MAIN_CSV), ("VIDEO_ROOT", VIDEO_ROOT),
                                          ("SPLIT_MANIFEST", SPLIT_MANIFEST)) if not os.path.exists(p)]
     if missing:
-        return "MISSING (download the data release, see README):\n  " + "\n  ".join(missing)
+        return "MISSING (derived-data archive: available on request, see README 'Data'):\n  " + "\n  ".join(missing)
     return f"OK: data found under {DATA_ROOT}"
 
 

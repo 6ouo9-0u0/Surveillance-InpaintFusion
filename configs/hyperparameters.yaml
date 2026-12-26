@@ -1,0 +1,48 @@
+# All hyper-parameters used for the paper's results, in one place.
+# The values are read from the code constants listed next to each entry (the code
+# is the source of truth; this file documents them). None of them was selected on
+# target-domain test data: source-stage values were fixed during development on
+# source domains; DA values were fixed on 2026-09-25 before the 6-seed LODO runs,
+# with no early stopping (the last epoch is used); EMA selection is shown to be
+# source-only reproducible by experiments/ema_source_only_selection.py.
+
+protocol:
+  lodo:
+    seeds: [0, 1, 2, 3, 4, 5]
+    adapt_frac: 0.2              # 20% of held-out scene groups -> D_T^A, 80% -> D_T^E   (src/splits.py lodo_adapt_splits)
+    split_unit: scene_group      # pristine/ProPainter/MiniMax of a scene never cross splits
+    group_assignment: sha256-hash of (dataset, group, seed)        # src/splits.py _hash_frac
+  source_cdf_reference:
+    inner_folds: 3               # group k-fold OOF on source domains only  (experiments/run_lodo_adapt.py N_INNER_FOLDS)
+    inner_fold_seed: 0
+
+branches:
+  lgbm:                          # Statistical branch, 47-D, LightGBM lambdarank  (src/core/train_eval_bisfd_pooled_split.py PARAMS)
+    source: {n_estimators: 1500, num_leaves: 15, learning_rate: 0.03}
+    adapt:  {extra_trees: 800, learning_rate: 0.05}               # src/branches/lgbm_branch.py fit_finetuned
+  compression:                   # Compression branch, 36-D, same LightGBM settings as lgbm
+    source: {n_estimators: 1500, num_leaves: 15, learning_rate: 0.03}
+    adapt:  {extra_trees: 800, learning_rate: 0.05}
+  cnn:                           # Residual CNN-TCN  (src/core/forensic_map_encoder_model_a.py)
+    source: {window: 16, batch_size: 128, epochs: 15, lr: 1.0e-3, optimizer: Adam}
+    adapt:  {epochs: 5, lr: 1.0e-4}                               # experiments/run_lodo_adapt.py CNN_HPARAMS
+  patch:                         # Local-patch MIL  (src/core/patch_mil_model.py)
+    source: {window: 16, topk_frac: 0.10, batch_size: 64, epochs: 12, lr: 1.0e-3, optimizer: Adam}
+    adapt:  {epochs: 10, lr: 5.0e-4}                              # PATCH_HPARAMS
+  tempfreq:                      # Temporal-frequency 35-D  (src/core/temporal_frequency_model.py)
+    source: {fft_window: 32, batch_size: 128, epochs: 15, lr: 1.0e-3, optimizer: Adam}
+    adapt:  {epochs: 10, lr: 5.0e-3}                              # TEMPFREQ_HPARAMS
+
+fusion:
+  calibration: source_cdf        # empirical CDF of the source-only OOF scores, per branch  (src/metrics.py source_cdf_transform)
+  weights: equal                 # plain mean of the 5 calibrated scores                     (src/fusion.py)
+  smoothing:
+    type: asymmetric_ema         # reset at the start of every video                         (src/fusion.py asymmetric_ema)
+    rise: 1.0
+    decay: 0.01
+
+metrics:
+  primary: frame-level ROC-AUC on D_T^E, per held-out domain
+  macro: mean over the 5 domains, per seed, then mean +- SD (ddof=1) over 6 seeds
+  worst: per-seed minimum domain AUC, averaged over seeds
+

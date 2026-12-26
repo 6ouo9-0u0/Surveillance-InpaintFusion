@@ -5,10 +5,10 @@ Input : <pred_dir>/<domain>_seed<s>.npz and reference_<domain>.npz, written by
         run_da_onoff_35d.py (or the precomputed copies shipped in the data
         archive under data/predictions/da_onoff_35d/).
 Output: results/paper_tables_lodo.json and Markdown tables on stdout for
-          Table 4/6 (Proposed, Without DA; per-domain mean +- SD)
+          Table 4/7 (Proposed, Without DA; per-domain mean +- SD)
           Table 5   (Proposed per-seed macro AUC)
-          Table 8   (without temporal smoothing / without Source-CDF)
-          Fig. 12   (single branch vs. five-branch fusion)
+          Table 9   (without temporal smoothing / without Source-CDF)
+          Fig. 11   (single branch vs. five-branch fusion)
           Table S1  (domain x seed AUC arrays)
 
 No training is performed; runs in about a minute on CPU.
@@ -47,16 +47,16 @@ def default_pred_dir():
         if os.path.exists(os.path.join(d, "sbi_seed0.npz")):
             return d
     sys.exit("No stored predictions found. Run experiments/run_da_onoff_35d.py or "
-             "download the data archive (data/predictions/da_onoff_35d).")
+             "unpack the derived-data archive (data/predictions/da_onoff_35d; available on request, see README).")
 
 
 def configs(st, mode, ref, te):
     """All score configurations evaluated in the paper for one (domain, seed, mode)."""
     sc = {b: st[f"{mode}_{b}"] for b in BR}
     out = {"full": fusion.fuse(sc, ref, te)[0],                       # Proposed
-           "no_smoothing": fusion.fuse(sc, ref, te, window=1)[0],     # Table 8, row 2
-           "no_cdf": fusion.asymmetric_ema(np.mean([sc[b] for b in BR], 0), te)}  # Table 8, row 3
-    for b in BR:                                                      # Fig. 12
+           "no_smoothing": fusion.fuse(sc, ref, te, window=1)[0],     # Table 9, row 2
+           "no_cdf": fusion.asymmetric_ema(np.mean([sc[b] for b in BR], 0), te)}  # Table 9, row 3
+    for b in BR:                                                      # Fig. 11
         q = metrics.source_cdf_transform(ref[b], sc[b])
         out["single_" + b] = fusion.asymmetric_ema(q, te)
     return out
@@ -95,8 +95,8 @@ def main():
         return auc[(mode, name)].min(1)
 
     res = {}
-    # Table 4 / 6
-    print("\n### Table 6 - LODO with and without branch-specific target adaptation\n")
+    # Table 4 / 7
+    print("\n### Table 7 - LODO with and without branch-specific target adaptation\n")
     print("| Held-out domain | Without DA | Proposed (EMA + DA) | Δ AUC (improved seeds) |\n|---|---|---|---|")
     for di, d in enumerate(DOMS):
         off, on = auc[("off", "full")][:, di], auc[("on", "full")][:, di]
@@ -111,8 +111,8 @@ def main():
     print("| " + " | ".join(f"Seed {s}" for s in SEEDS) + " |\n|" + "---|" * 6)
     print("| " + " | ".join(f"{v:.4f}" for v in mn) + " |")
 
-    # Table 8
-    print("\n### Table 8 - Score-processing ablations (macro AUC)\n")
+    # Table 9
+    print("\n### Table 9 - Score-processing ablations (macro AUC)\n")
     print("| Configuration | Without DA | Δ | With DA | Δ |\n|---|---|---|---|---|")
     for name, label in (("full", "Proposed"), ("no_smoothing", "Without temporal smoothing"),
                         ("no_cdf", "Without Source-CDF calibration")):
@@ -123,8 +123,8 @@ def main():
             cells += [ms(m), d]
         print(f"| {label} | " + " | ".join(cells) + " |")
 
-    # Fig. 12
-    print("\n### Fig. 12 - Single branch vs. five-branch fusion (macro / seed-wise worst AUC)\n")
+    # Fig. 11
+    print("\n### Fig. 11 - Single branch vs. five-branch fusion (macro / seed-wise worst AUC)\n")
     print("| Branch | ZS macro | ZS worst | DA macro | DA worst | fusion better (DA seeds, paired p) |\n|---|---|---|---|---|---|")
     for b in BR + ["full"]:
         name = "full" if b == "full" else "single_" + b

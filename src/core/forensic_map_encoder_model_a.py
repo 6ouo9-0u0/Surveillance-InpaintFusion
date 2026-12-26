@@ -100,8 +100,7 @@ def extract_maps_for_video(path, n_frames_needed):
     `idx = frame - 1` and make_windows' `frames.append(t + 1)` both stay
     correct with no other caller-side change. Also removes the zero-filled
     first-frame diff from each case's per-video robust normalization stats.
-    2026-09-22, cross-checked against the friend's independent mask-alignment
-    re-verification (99.44% -> 100% match on the extended clips)."""
+    Frame alignment was verified against the extended-clip masks."""
     cap = cv2.VideoCapture(path)
     maps = []
     prev_gray = None

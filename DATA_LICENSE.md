@@ -1,9 +1,12 @@
 # Data release: terms of use
 
-The Surveillance-InpaintFusion data release (videos, frame-level features, split manifest)
-is **derived from five public surveillance datasets**. Each derived video keeps the
-terms of its source dataset. Use the data for **non-commercial research only**,
-and cite both this work and the original datasets.
+The Surveillance-InpaintFusion data release contains **only derived numbers**:
+frame-level features, model scores and split manifests. **No video
+frames** of the source datasets, and no inpainted video derived from them, are
+redistributed; obtain the sources from their providers (see `data/download.md` in the
+code repository) under their own terms. The derived numbers were computed from five
+public surveillance datasets: use them for **non-commercial research only**, and cite
+both this work and the original datasets.
 
 | Domain | Source dataset | Please cite |
 |---|---|---|
